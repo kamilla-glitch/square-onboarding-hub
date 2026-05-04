@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Square · Onboarding Hub</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* ═══════════════ TOKENS ═══════════════ */
+:root{
+  --dk:#0a0a0f;--dk2:#12121a;--dk3:#1a1a28;--dk4:#1f1f30;
+  --g:#00d68f;--gd:#00ac69;--gdd:#007d4e;--gg:rgba(0,214,143,.12);
+  --wh:#fff;--off:#f7f9fc;
+  --bd:#e4e7ef;--bdd:rgba(255,255,255,.1);
+  --t1:#0f172a;--t2:#475569;--t3:#94a3b8;--t4:#cbd5e1;
+  --ph1:#16a085;--ph2:#d97706;--ph3:#e05b2b;--ph4:#2563eb;--ph5:#7c3aed;--ph6:#0891b2;--ph7:#9333ea;
+  --r:10px;--rl:14px;--nav:54px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--dk);color:#fff;min-height:100vh}
+input,textarea,select{font-family:inherit}
+button{font-family:inherit;cursor:pointer}
+a{text-decoration:none;color:inherit}
+
+/* ═══════════════ NAV ═══════════════ */
+#topnav{position:fixed;top:0;left:0;right:0;height:var(--nav);background:var(--dk2);border-bottom:1px solid var(--bdd);display:flex;align-items:center;padding:0 20px;gap:16px;z-index:200}
+.nav-logo{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:#fff;flex-shrink:0}
+#jbar{display:flex;gap:4px;flex:1;justify-content:center}
+.jstep{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;color:var(--t3);cursor:pointer;transition:all .2s;white-space:nowrap}
+.jstep-dot{width:22px;height:22px;border-radius:50%;background:var(--dk3);border:2px solid var(--bdd);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0;transition:all .2s}
+.jstep.active{color:#fff;background:rgba(0,172,105,.12)}
+.jstep.active .jstep-dot{background:var(--gd);border-color:var(--gd);color:#fff}
+.jstep.done{color:var(--t4)}.jstep.done .jstep-dot{background:var(--gdd);border-color:var(--gdd);color:#fff}
+.nav-actions{display:flex;gap:8px;flex-shrink:0}
+.btn-g{background:var(--gd);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:700;transition:background .15s}
+.btn-g:hover{background:var(--gdd)}
+.btn-out{background:transparent;border:1.5px solid var(--bd);color:var(--t2);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;transition:all .15s}
+.btn-out:hover{border-color:var(--gd);color:var(--gdd)}
+.btn-out-dk{background:transparent;border:1.5px solid var(--bdd);color:var(--t3);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;transition:all .15s}
+.btn-out-dk:hover{border-color:var(--gd);color:var(--g)}
+
+/* ═══════════════ STAGE WRAPPER ═══════════════ */
+.stage{display:none;min-height:100vh;padding-top:var(--nav)}
+.stage.active{display:block}
+#s-builder.active{display:flex}
+
+/* ═══════════════ STAGE 1: INTAKE ═══════════════ */
+#s-intake{background:var(--dk)}
+.int-wrap{max-width:640px;margin:0 auto;padding:52px 24px 100px}
+.int-hero{text-align:center;margin-bottom:36px}
+.int-badge{display:inline-block;background:var(--gg);border:1px solid rgba(0,214,143,.25);color:var(--g);font-size:11px;font-weight:700;letter-spacing:.6px;padding:5px 14px;border-radius:20px;margin-bottom:18px}
+.int-h1{font-size:36px;font-weight:900;letter-spacing:-1px;line-height:1.15;background:linear-gradient(135deg,#fff 40%,var(--g));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px}
+.int-sub{font-size:14px;color:var(--t3);line-height:1.65;max-width:460px;margin:0 auto}
+.keys-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+@media(max-width:560px){.keys-row{grid-template-columns:1fr}}
+.key-block label{font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px}
+.key-inp{width:100%;background:var(--dk2);border:1.5px solid var(--bdd);color:#fff;border-radius:8px;padding:10px 13px;font-size:13px;font-family:monospace;transition:border .15s}
+.key-inp:focus{outline:none;border-color:var(--gd)}
+.key-note{font-size:11px;color:var(--t3);margin-top:4px}
+.dz{border:2px dashed rgba(255,255,255,.12);border-radius:var(--rl);padding:40px 24px 28px;text-align:center;cursor:pointer;transition:all .2s;background:var(--dk4);margin-bottom:12px}
+.dz:hover,.dz.over{border-color:var(--gd);background:var(--gg)}
+.dz-ico{font-size:36px;margin-bottom:10px}
+.dz-ttl{font-size:15px;font-weight:700;margin-bottom:5px}
+.dz-sub{font-size:12px;color:var(--t3);margin-bottom:14px}
+.dz-chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.dz-chip{background:var(--dk3);border:1px solid var(--bdd);color:var(--t3);padding:3px 10px;border-radius:12px;font-size:11px}
+.flist{margin-bottom:12px}
+.frow{display:flex;align-items:center;gap:10px;background:var(--dk2);border:1px solid var(--bdd);border-radius:8px;padding:9px 13px;margin-bottom:7px}
+.frow-ico{font-size:18px;flex-shrink:0}
+.frow-name{flex:1;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frow-size{font-size:11px;color:var(--t3);flex-shrink:0}
+.frow-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;flex-shrink:0}
+.frow-badge.reading{background:rgba(99,102,241,.15);color:#818cf8}
+.frow-badge.transcribing{background:rgba(139,92,246,.18);color:#a78bfa;animation:fblink 1.4s ease-in-out infinite}
+@keyframes fblink{0%,100%{opacity:1}50%{opacity:.45}}
+.frow-badge.ready{background:rgba(0,172,105,.15);color:var(--gd)}
+.frow-badge.warn{background:rgba(234,179,8,.12);color:#fbbf24}
+.frow-badge.error{background:rgba(239,68,68,.12);color:#f87171}
+.audio-tag{font-size:9px;font-weight:700;background:rgba(139,92,246,.2);color:#c4b5fd;border:1px solid rgba(139,92,246,.3);border-radius:8px;padding:1px 6px;margin-left:5px}
+.divider{display:flex;align-items:center;gap:10px;margin:14px 0}
+.divider::before,.divider::after{content:"";flex:1;border-top:1px solid var(--bdd)}
+.divider span{font-size:11px;font-weight:700;color:var(--t3);letter-spacing:.5px}
+.btn-full{width:100%;padding:13px;font-size:14px;font-weight:800;letter-spacing:.3px;border-radius:10px}
+.err-msg{color:#f87171;font-size:12px;text-align:center;margin-top:8px;display:none}
+.key-lock{font-size:11px;color:var(--t3);text-align:center;margin-top:8px}
+
+/* ═══════════════ STAGE 2: PROCESSING ═══════════════ */
+#s-processing{background:var(--dk);display:flex;align-items:center;justify-content:center}
+.proc-box{text-align:center;max-width:400px;padding:40px 24px}
+.proc-spin{width:54px;height:54px;border:3px solid var(--bdd);border-top-color:var(--gd);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 22px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.proc-h{font-size:20px;font-weight:800;margin-bottom:8px}
+.proc-s{font-size:13px;color:var(--t3);margin-bottom:24px}
+.proc-log{background:var(--dk2);border:1px solid var(--bdd);border-radius:8px;padding:12px 14px;text-align:left;font-size:12px;font-family:monospace;color:var(--t3);max-height:200px;overflow-y:auto;line-height:1.9}
+
+/* ═══════════════ STAGE 3: EXTRACTED ═══════════════ */
+#s-extracted{background:var(--dk)}
+.ex-wrap{max-width:860px;margin:0 auto;padding:40px 24px 100px}
+.ex-hero{background:linear-gradient(135deg,rgba(0,172,105,.12),rgba(0,214,143,.04));border:1px solid rgba(0,172,105,.2);border-radius:var(--rl);padding:26px;margin-bottom:22px}
+.ex-hero-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.ex-h{font-size:20px;font-weight:800}
+.ex-s{font-size:13px;color:var(--t3);margin-top:3px}
+.conf-bar{height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;margin:10px 0 5px}
+.conf-fill{height:100%;background:linear-gradient(90deg,var(--gd),var(--g));border-radius:3px;transition:width .9s ease;width:0}
+.conf-txt{font-size:12px;color:var(--t3)}
+.ex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+@media(max-width:600px){.ex-grid{grid-template-columns:1fr 1fr}}
+.ex-card{background:var(--dk3);border:1px solid var(--bdd);border-radius:var(--r);padding:14px}
+.ex-card-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--t3);margin-bottom:5px}
+.ex-card-val{font-size:14px;font-weight:700;line-height:1.3;word-break:break-word}
+.ex-card-val.big{font-size:26px;font-weight:900;color:var(--gd)}
+.ex-sec{background:var(--dk3);border:1px solid var(--bdd);border-radius:var(--r);padding:16px;margin-bottom:10px}
+.ex-sec-h{font-size:12px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.etag{display:inline-flex;background:var(--dk2);border:1px solid var(--bdd);color:var(--t4);padding:3px 9px;border-radius:5px;font-size:12px;margin:3px}
+.etag.gn{border-color:rgba(0,172,105,.4);color:var(--gd)}
+.etag.rd{border-color:rgba(239,68,68,.3);color:#fca5a5}
+.ex-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+
+/* ═══════════════ STAGE 4: BUILDER ═══════════════ */
+#s-builder{background:var(--off)}
+.bldr-side{width:224px;flex-shrink:0;background:#fff;border-right:1px solid var(--bd);position:sticky;top:var(--nav);height:calc(100vh - var(--nav));overflow-y:auto;display:flex;flex-direction:column}
+.bs-head{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--t3);padding:20px 18px 10px}
+.bs-item{display:flex;align-items:center;gap:9px;padding:9px 18px;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;transition:all .15s;border-left:3px solid transparent}
+.bs-item:hover{background:#f8fafc;color:var(--t1)}
+.bs-item.active{color:var(--gdd);background:#f0fdf4;border-left-color:var(--gd);font-weight:700}
+.bs-num{width:20px;height:20px;border-radius:50%;background:var(--bd);color:var(--t2);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.bs-item.active .bs-num{background:var(--gd);color:#fff}
+.bs-side-foot{margin-top:auto;padding:14px 12px;border-top:1px solid var(--bd)}
+.bldr-main{flex:1;padding:32px 36px 120px;min-width:0;overflow-y:auto;max-width:800px}
+.bpanel{display:none;animation:fadeUp .2s ease}
+.bpanel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.bp-h{font-size:22px;font-weight:800;color:var(--t1);margin-bottom:3px}
+.bp-s{font-size:13px;color:var(--t2);margin-bottom:26px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.fgrid.w1{grid-template-columns:1fr}
+.fgrp{display:flex;flex-direction:column;gap:4px}
+.fgrp.full{grid-column:1/-1}
+.flbl{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.4px}
+.finp{border:1.5px solid var(--bd);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--t1);background:#fff;width:100%;transition:border .15s}
+.finp:focus{outline:none;border-color:var(--gd)}
+.finp.sm{padding:6px 10px;font-size:12px}
+textarea.finp{resize:vertical;min-height:72px}
+select.finp{cursor:pointer}
+.panel-foot{display:flex;justify-content:space-between;align-items:center;margin-top:28px;padding-top:18px;border-top:1px solid var(--bd)}
+.bldr-footer{position:fixed;bottom:0;left:224px;right:0;background:#fff;border-top:1px solid var(--bd);padding:11px 28px;display:flex;justify-content:space-between;align-items:center;z-index:100;box-shadow:0 -3px 12px rgba(0,0,0,.06)}
+.bf-step{font-size:12px;color:var(--t3);font-weight:600}
+.bf-btns{display:flex;gap:8px}
+
+/* ── Team table ── */
+.team-tbl{width:100%;border-collapse:collapse;margin-bottom:10px}
+.team-tbl th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--t3);text-align:left;padding:6px 8px;border-bottom:2px solid var(--bd)}
+.team-tbl td{padding:4px 4px}
+.team-tbl td input,.team-tbl td select{border:1.5px solid transparent;border-radius:6px;padding:6px 8px;font-size:12px;width:100%;background:#f8fafc;color:var(--t1);transition:border .15s}
+.team-tbl td input:focus,.team-tbl td select:focus{outline:none;border-color:var(--gd);background:#fff}
+.rm-btn{background:none;border:none;color:var(--t3);cursor:pointer;font-size:16px;padding:0 4px;line-height:1}
+.rm-btn:hover{color:#ef4444}
+.sec-head{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--t2);margin:20px 0 10px;padding-bottom:7px;border-bottom:2px solid var(--bd)}
+
+/* ── Scope list ── */
+.scope-row{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.scope-row input{flex:1;border:1.5px solid var(--bd);border-radius:7px;padding:7px 10px;font-size:13px;color:var(--t1);background:#fff;transition:border .15s}
+.scope-row input:focus{outline:none;border-color:var(--gd)}
+
+/* ── Phase cards ── */
+.ph-card{border:1.5px solid var(--bd);border-radius:var(--r);margin-bottom:10px;overflow:hidden;background:#fff;transition:box-shadow .15s}
+.ph-card:hover{box-shadow:0 3px 12px rgba(0,0,0,.07)}
+.ph-hdr{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
+.ph-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.ph-name-inp{background:transparent;border:none;font-size:14px;font-weight:700;color:var(--t1);flex:1;outline:none;cursor:text}
+.ph-count{font-size:11px;color:var(--t3);flex-shrink:0}
+.ph-chev{color:var(--t3);font-size:10px;transition:transform .2s;flex-shrink:0}
+.ph-card.open .ph-chev{transform:rotate(180deg)}
+.ph-body{display:none;border-top:1px solid var(--bd);padding:12px 14px;background:#fafbff}
+.ph-card.open .ph-body{display:block}
+.task-hdr{display:grid;grid-template-columns:2fr 1fr 60px 55px 28px;gap:6px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--t3);padding:0 0 6px;border-bottom:1px solid var(--bd);margin-bottom:4px}
+.task-row{display:grid;grid-template-columns:2fr 1fr 60px 55px 28px;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid #f0f2f8}
+.task-row:last-of-type{border-bottom:none}
+.task-row input{border:1.5px solid transparent;border-radius:5px;padding:5px 7px;font-size:12px;width:100%;background:transparent;color:var(--t1);transition:border .15s}
+.task-row input:focus{outline:none;border-color:var(--gd);background:#fff}
+
+/* ── Integration cards ── */
+.int-card{border:1.5px solid var(--bd);border-radius:var(--r);margin-bottom:10px;overflow:hidden;background:#fff}
+.int-hdr{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--bd);background:#fafbff}
+.int-num{width:24px;height:24px;border-radius:50%;background:var(--gd);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.int-body{padding:14px}
+
+/* ── Location cards ── */
+.loc-card{border:1.5px solid var(--bd);border-radius:var(--r);padding:16px;margin-bottom:10px;background:#fff}
+.hw-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.hw-item label{font-size:11px;font-weight:600;color:var(--t2);display:block;margin-bottom:4px}
+.hw-item .finp{text-align:center;font-size:16px;font-weight:700;padding:7px}
+
+/* ── Stats bar ── */
+.stats-bar{background:var(--dk);border-radius:var(--r);padding:14px 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin-bottom:18px;color:#fff}
+.sb-num{font-size:26px;font-weight:900;color:var(--gd);display:block}
+.sb-lbl{font-size:10px;color:var(--t3);margin-top:2px}
+
+/* ── Go/No-Go ── */
+.gng-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:7px;cursor:pointer;transition:background .15s}
+.gng-row:hover{background:#f0fdf4}
+.gng-row.done{background:#f0fdf4}
+.gng-row.done span.gtxt{color:var(--gdd);text-decoration:line-through}
+.gtxt{font-size:13px;color:var(--t1)}
+
+/* ── Gantt ── */
+.gantt-scroll{overflow-x:auto;border:1px solid var(--bd);border-radius:8px;font-size:11px}
+
+/* ═══════════════ STAGE 5: EXPORT ═══════════════ */
+#s-export{background:var(--off)}
+.exp-wrap{max-width:880px;margin:0 auto;padding:40px 24px 80px}
+.exp-h{font-size:24px;font-weight:800;color:var(--t1);margin-bottom:4px}
+.exp-sub{font-size:14px;color:var(--t2);margin-bottom:26px}
+.exp-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+@media(max-width:640px){.exp-cards{grid-template-columns:1fr}}
+.exp-card{border:2px solid var(--bd);border-radius:var(--rl);padding:22px;text-align:center;cursor:pointer;transition:all .2s;background:#fff}
+.exp-card:hover{border-color:var(--gd);box-shadow:0 0 0 4px rgba(0,172,105,.08);transform:translateY(-2px)}
+.exp-ico{font-size:30px;margin-bottom:10px}
+.exp-name{font-size:14px;font-weight:800;color:var(--t1);margin-bottom:4px}
+.exp-desc{font-size:12px;color:var(--t2);line-height:1.5}
+.exp-badge{display:inline-block;background:var(--gd);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;margin-top:8px}
+.plan-preview{background:#fff;border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.pv-hdr{background:var(--dk);color:#fff;padding:28px 32px}
+.pv-sq{font-size:10px;font-weight:700;color:var(--gd);letter-spacing:.9px;text-transform:uppercase;margin-bottom:8px}
+.pv-ttl{font-size:24px;font-weight:800;line-height:1.2;margin-bottom:8px}
+.pv-meta{font-size:12px;color:#94a3b8}
+.pv-body{padding:24px 32px}
+.pv-sec-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--t3);border-bottom:2px solid var(--bd);padding-bottom:5px;margin-bottom:12px}
+.pv-section{margin-bottom:22px}
+
+/* ═══════════════ PRINT VIEW ═══════════════ */
+@media print{
+  #topnav,.stage,#toast,#share-modal{display:none!important}
+  #pv{display:block!important}
+  body{background:#fff;color:#000}
+  .pp{page-break-after:always}
+  .pp:last-child{page-break-after:auto}
+}
+#pv{display:none}
+.pp-cover{background:#0a0a0f;color:#fff;min-height:100vh;padding:60px;display:flex;flex-direction:column;justify-content:space-between;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pp-body{background:#fff;padding:52px 60px;min-height:100vh;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pp-rule{height:4px;background:var(--gd);margin-bottom:32px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pp-foot-bar{font-size:10px;color:#64748b;border-top:1px solid #e4e7ef;padding-top:10px;margin-top:28px;display:flex;justify-content:space-between}
+.pp-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:20px}
+.pp-tbl th{background:#f1f5f9;text-align:left;padding:7px 10px;font-weight:700;font-size:11px}
+.pp-tbl td{padding:6px 10px;border-bottom:1px solid #f1f5f9}
+
+/* ═══════════════ SHARE MODAL ═══════════════ */
+#share-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;align-items:center;justify-content:center}
+#share-modal.open{display:flex}
+.sm-box{background:var(--dk2);border:1px solid var(--bdd);border-radius:16px;padding:28px;width:460px;max-width:95vw}
+.sm-h{font-size:16px;font-weight:800;color:#fff;margin-bottom:8px}
+.sm-s{font-size:13px;color:var(--t3);margin-bottom:16px;line-height:1.6}
+.sm-row{display:flex;gap:8px}
+.sm-inp{flex:1;background:var(--dk3);border:1px solid var(--bdd);color:#fff;border-radius:8px;padding:9px 12px;font-size:11px;font-family:monospace}
+
+/* ═══════════════ TOAST ═══════════════ */
+#toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--dk3);color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;z-index:9998;border:1px solid var(--gd);pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ═══ TOP NAV ═══ -->
+<nav id="topnav">
+  <div class="nav-logo">
+    <svg width="20" height="20" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="4" fill="#00AC69"/><path d="M7 14h14M14 7v14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>
+    Square Onboarding Hub
+  </div>
+  <div id="jbar">
+    <div class="jstep active" id="js1" onclick="jumpTo(1)"><span class="jstep-dot">1</span>Upload</div>
+    <div class="jstep" id="js2"><span class="jstep-dot">2</span>Extracting</div>
+    <div class="jstep" id="js3" onclick="jumpTo(3)"><span class="jstep-dot">3</span>Review</div>
+    <div class="jstep" id="js4" onclick="jumpTo(4)"><span class="jstep-dot">4</span>Build Plan</div>
+    <div class="jstep" id="js5" onclick="jumpTo(5)"><span class="jstep-dot">5</span>Export</div>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-out-dk" onclick="showShare()">🔗 Share</button>
+    <button class="btn-g" id="nav-exp" style="display:none" onclick="goTo(5)">Export ↓</button>
+  </div>
+</nav>
+
+<!-- ═══ STAGE 1: INTAKE ═══ -->
+<section id="s-intake" class="stage active">
+  <div class="int-wrap">
+    <div class="int-hero">
+      <div class="int-badge">⚡ AI-POWERED ONBOARDING</div>
+      <h1 class="int-h1">Turn any deal doc into<br>a project plan</h1>
+      <p class="int-sub">Upload contracts, SOWs, emails, call notes, or call recordings. Square AI extracts the key details and pre-fills a complete onboarding plan in seconds.</p>
+    </div>
+
+    <!-- API Keys -->
+    <div class="keys-row">
+      <div class="key-block">
+        <label>Anthropic API Key <span style="color:var(--gd)">*</span></label>
+        <input type="password" id="k-ant" class="key-inp" placeholder="sk-ant-api03-…" oninput="saveKeys()">
+        <div class="key-note">For AI extraction from docs &amp; transcripts</div>
+      </div>
+      <div class="key-block">
+        <label>OpenAI API Key <span style="color:var(--t3);font-weight:400;font-size:10px">(audio only)</span></label>
+        <input type="password" id="k-oai" class="key-inp" placeholder="sk-…" oninput="saveKeys()">
+        <div class="key-note">Only needed when uploading call recordings</div>
+      </div>
+    </div>
+    <div class="key-lock">🔒 Keys saved locally in your browser — never sent to Square servers.</div>
+
+    <!-- Drop zone -->
+    <div class="dz" id="dz" onclick="document.getElementById('fi').click()" ondragover="dzOver(event,true)" ondragleave="dzOver(event,false)" ondrop="onDrop(event)" style="margin-top:20px">
+      <div class="dz-ico">📂</div>
+      <div class="dz-ttl">Drop files here or click to browse</div>
+      <div class="dz-sub">Documents, call transcripts, or audio recordings</div>
+      <div class="dz-chips">
+        <span class="dz-chip">📕 PDF</span>
+        <span class="dz-chip">📘 DOCX</span>
+        <span class="dz-chip">📄 TXT / CSV</span>
+        <span class="dz-chip">🎙️ MP3 / WAV / M4A</span>
+        <span class="dz-chip">🎙️ Revenue.io export</span>
+      </div>
+      <input type="file" id="fi" multiple style="display:none"
+        accept=".txt,.md,.csv,.json,.xml,.rtf,.pdf,.docx,.doc,.mp3,.wav,.m4a,.mp4,.ogg,.webm,.aac,.flac"
+        onchange="handleFiles(this.files)">
+    </div>
+
+    <!-- File list -->
+    <div class="flist" id="flist"></div>
+
+    <div class="divider"><span>OR</span></div>
+    <button class="btn-out-dk btn-full" onclick="skipToBuilder()" style="margin-bottom:14px">✍️ Enter details manually</button>
+
+    <button class="btn-g btn-full" id="run-btn" disabled onclick="runAnalysis()">✦ Analyse with AI &amp; Build Plan</button>
+    <div class="err-msg" id="err-msg"></div>
+  </div>
+</section>
+
+<!-- ═══ STAGE 2: PROCESSING ═══ -->
+<section id="s-processing" class="stage">
+  <div class="proc-box">
+    <div class="proc-spin"></div>
+    <h2 class="proc-h" id="proc-h">Analysing your documents…</h2>
+    <p class="proc-s">Claude is reading your files and extracting project details</p>
+    <div class="proc-log" id="proc-log"></div>
+  </div>
+</section>
+
+<!-- ═══ STAGE 3: EXTRACTED REVIEW ═══ -->
+<section id="s-extracted" class="stage">
+  <div class="ex-wrap">
+    <div class="ex-hero">
+      <div class="ex-hero-top">
+        <div>
+          <h2 class="ex-h">AI Extraction Complete</h2>
+          <p class="ex-s">Review what was found before building the plan</p>
+        </div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <button class="btn-out-dk" onclick="goTo(4)">Edit in Builder →</button>
+          <button class="btn-g" onclick="goTo(4)">Looks good — Build Plan ✓</button>
+        </div>
+      </div>
+      <div class="conf-bar"><div class="conf-fill" id="conf-fill"></div></div>
+      <div class="conf-txt" id="conf-txt">Confidence: —</div>
+    </div>
+    <div class="ex-grid" id="ex-cards"></div>
+    <div id="ex-secs"></div>
+    <div class="ex-actions">
+      <button class="btn-out-dk" onclick="goTo(1)">← Upload more</button>
+      <button class="btn-g" onclick="goTo(4)">Build Plan →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STAGE 4: BUILDER ═══ -->
+<section id="s-builder" class="stage">
+  <!-- Sidebar -->
+  <div class="bldr-side">
+    <div class="bs-head">Project Plan Builder</div>
+    <nav id="bs-nav">
+      <div class="bs-item active" data-step="1" onclick="setStep(1)"><span class="bs-num">1</span>Project Charter</div>
+      <div class="bs-item" data-step="2" onclick="setStep(2)"><span class="bs-num">2</span>Team &amp; RACI</div>
+      <div class="bs-item" data-step="3" onclick="setStep(3)"><span class="bs-num">3</span>Scope</div>
+      <div class="bs-item" data-step="4" onclick="setStep(4)"><span class="bs-num">4</span>Phases &amp; Tasks</div>
+      <div class="bs-item" data-step="5" onclick="setStep(5)"><span class="bs-num">5</span>Integrations</div>
+      <div class="bs-item" data-step="6" onclick="setStep(6)"><span class="bs-num">6</span>Locations &amp; HW</div>
+      <div class="bs-item" data-step="7" onclick="setStep(7)"><span class="bs-num">7</span>Review &amp; Gantt</div>
+    </nav>
+    <div class="bs-side-foot">
+      <button class="btn-g" style="width:100%;font-size:13px" onclick="goTo(5)">Export Plan →</button>
+    </div>
+  </div>
+  <!-- Main -->
+  <div class="bldr-main" id="bldr-main">
+
+    <!-- Step 1: Charter -->
+    <div class="bpanel active" id="bp1">
+      <div class="bp-h">Project Charter</div>
+      <div class="bp-s">Core project details shared with your customer</div>
+      <div class="fgrid">
+        <div class="fgrp full"><label class="flbl">Customer / Account Name</label>
+          <input class="finp" id="c-account" placeholder="e.g. Legends Team – Afterpay Arena" oninput="S.charter.account=this.value">
+        </div>
+        <div class="fgrp"><label class="flbl">Square Project Manager</label>
+          <input class="finp" id="c-pm" placeholder="Your name" oninput="S.charter.pm=this.value">
+        </div>
+        <div class="fgrp"><label class="flbl">Industry / Vertical</label>
+          <input class="finp" id="c-industry" placeholder="e.g. Sports &amp; Entertainment" oninput="S.charter.industry=this.value">
+        </div>
+        <div class="fgrp"><label class="flbl">Go-Live Date</label>
+          <input class="finp" id="c-golive" type="date" oninput="S.charter.goLive=this.value">
+        </div>
+        <div class="fgrp"><label class="flbl">Kick-off Date</label>
+          <input class="finp" id="c-kickoff" type="date" oninput="S.charter.kickoff=this.value">
+        </div>
+        <div class="fgrp"><label class="flbl">Number of Locations</label>
+          <input class="finp" id="c-locs" type="number" min="1" value="1" oninput="S.charter.numLocations=parseInt(this.value)||1">
+        </div>
+        <div class="fgrp"><label class="flbl">Contract Value</label>
+          <input class="finp" id="c-contract" placeholder="e.g. $250,000" oninput="S.charter.contractValue=this.value">
+        </div>
+        <div class="fgrp full"><label class="flbl">Square Products</label>
+          <input class="finp" id="c-products" placeholder="e.g. POS, KDS, Online Ordering" oninput="S.charter.products=this.value">
+        </div>
+        <div class="fgrp full"><label class="flbl">Executive Summary</label>
+          <textarea class="finp" id="c-summary" rows="3" placeholder="Brief description of the engagement…" oninput="S.charter.summary=this.value"></textarea>
+        </div>
+      </div>
+      <div class="panel-foot"><span></span><button class="btn-g" onclick="setStep(2)">Next: Team →</button></div>
+    </div>
+
+    <!-- Step 2: Team -->
+    <div class="bpanel" id="bp2">
+      <div class="bp-h">Team &amp; RACI</div>
+      <div class="bp-s">Accountable contacts across Square and the customer</div>
+      <div class="sec-head">Square Team</div>
+      <table class="team-tbl" id="sq-tbl"><thead><tr><th style="width:30%">Name</th><th style="width:28%">Role</th><th>Email</th><th style="width:28px"></th></tr></thead><tbody id="sq-body"></tbody></table>
+      <button class="btn-out" style="font-size:12px" onclick="addMember('sq')">+ Add Square member</button>
+      <div class="sec-head" style="margin-top:24px">Client Team</div>
+      <table class="team-tbl" id="cl-tbl"><thead><tr><th style="width:30%">Name</th><th style="width:28%">Role</th><th>Email</th><th style="width:28px"></th></tr></thead><tbody id="cl-body"></tbody></table>
+      <button class="btn-out" style="font-size:12px" onclick="addMember('cl')">+ Add client member</button>
+      <div class="sec-head" style="margin-top:24px">Communication Cadence</div>
+      <div class="fgrid">
+        <div class="fgrp"><label class="flbl">Steering Committee</label>
+          <select class="finp" id="c-steering" oninput="S.cadence.steering=this.value">
+            <option>Weekly</option><option>Bi-weekly</option><option>Monthly</option>
+          </select>
+        </div>
+        <div class="fgrp"><label class="flbl">Working Sessions</label>
+          <select class="finp" id="c-working" oninput="S.cadence.working=this.value">
+            <option>Weekly</option><option>Bi-weekly</option><option>As needed</option>
+          </select>
+        </div>
+        <div class="fgrp"><label class="flbl">Primary Channel</label>
+          <input class="finp" id="c-channel" placeholder="Slack, Email, Teams…" oninput="S.cadence.channel=this.value">
+        </div>
+        <div class="fgrp"><label class="flbl">Status Reports</label>
+          <select class="finp" id="c-reporting" oninput="S.cadence.reporting=this.value">
+            <option>Weekly written update</option><option>Bi-weekly</option><option>Dashboard only</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel-foot">
+        <button class="btn-out" onclick="setStep(1)">← Back</button>
+        <button class="btn-g" onclick="setStep(3)">Next: Scope →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Scope -->
+    <div class="bpanel" id="bp3">
+      <div class="bp-h">Scope Definition</div>
+      <div class="bp-s">What is and isn't included in this engagement</div>
+      <div class="sec-head" style="margin-top:0;color:#16a34a">✓ In Scope</div>
+      <div id="in-scope"></div>
+      <button class="btn-out" style="font-size:12px;margin-bottom:20px" onclick="addScope('in')">+ Add item</button>
+      <div class="sec-head" style="color:#dc2626">✗ Out of Scope</div>
+      <div id="out-scope"></div>
+      <button class="btn-out" style="font-size:12px;margin-bottom:20px" onclick="addScope('out')">+ Add item</button>
+      <div class="sec-head">Success Criteria</div>
+      <div id="success-sc"></div>
+      <button class="btn-out" style="font-size:12px" onclick="addScope('success')">+ Add criterion</button>
+      <div class="panel-foot">
+        <button class="btn-out" onclick="setStep(2)">← Back</button>
+        <button class="btn-g" onclick="setStep(4)">Next: Phases →</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Phases -->
+    <div class="bpanel" id="bp4">
+      <div class="bp-h">Phases &amp; Tasks</div>
+      <div class="bp-s">Edit phases, tasks, owners, and weekly timelines</div>
+      <div id="phases-list"></div>
+      <button class="btn-out" style="font-size:12px;margin-top:10px" onclick="addPhase()">+ Add phase</button>
+      <div class="panel-foot">
+        <button class="btn-out" onclick="setStep(3)">← Back</button>
+        <button class="btn-g" onclick="setStep(5)">Next: Integrations →</button>
+      </div>
+    </div>
+
+    <!-- Step 5: Integrations -->
+    <div class="bpanel" id="bp5">
+      <div class="bp-h">Integrations &amp; Third Parties</div>
+      <div class="bp-s">Systems that need to connect with Square</div>
+      <div id="int-list"></div>
+      <button class="btn-out" style="font-size:12px;margin-top:10px" onclick="addIntegration()">+ Add integration</button>
+      <div class="panel-foot">
+        <button class="btn-out" onclick="setStep(4)">← Back</button>
+        <button class="btn-g" onclick="setStep(6)">Next: Locations →</button>
+      </div>
+    </div>
+
+    <!-- Step 6: Locations -->
+    <div class="bpanel" id="bp6">
+      <div class="bp-h">Locations &amp; Hardware</div>
+      <div class="bp-s">Site-by-site hardware allocation</div>
+      <div id="locs-list"></div>
+      <button class="btn-out" style="font-size:12px;margin-top:10px" onclick="addLocation()">+ Add location</button>
+      <div class="panel-foot">
+        <button class="btn-out" onclick="setStep(5)">← Back</button>
+        <button class="btn-g" onclick="setStep(7)">Next: Review →</button>
+      </div>
+    </div>
+
+    <!-- Step 7: Review -->
+    <div class="bpanel" id="bp7">
+      <div class="bp-h">Review &amp; Finalise</div>
+      <div class="bp-s">Check everything looks right before exporting</div>
+      <div class="stats-bar" id="stats-bar"></div>
+      <div style="background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:16px;margin-bottom:16px">
+        <div class="sec-head" style="margin-top:0">Go/No-Go Checklist</div>
+        <div id="gng-list"></div>
+      </div>
+      <div style="background:#fff;border:1px solid var(--bd);border-radius:var(--r);padding:16px">
+        <div class="sec-head" style="margin-top:0">Gantt Preview</div>
+        <div class="gantt-scroll" id="gantt-preview"></div>
+      </div>
+      <div class="panel-foot">
+        <button class="btn-out" onclick="setStep(6)">← Back</button>
+        <button class="btn-g" onclick="goTo(5)">Export Plan →</button>
+      </div>
+    </div>
+  </div><!-- /bldr-main -->
+
+  <!-- Fixed footer for builder -->
+  <div class="bldr-footer">
+    <span class="bf-step" id="bf-step">Step 1 of 7</span>
+    <div class="bf-btns">
+      <button class="btn-out" id="bf-back" onclick="stepBack()" style="display:none">← Back</button>
+      <button class="btn-g" id="bf-next" onclick="stepNext()">Next →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STAGE 5: EXPORT ═══ -->
+<section id="s-export" class="stage">
+  <div class="exp-wrap">
+    <div class="exp-h">Export your project plan</div>
+    <div class="exp-sub">Share with your customer and team</div>
+    <div class="exp-cards">
+      <div class="exp-card" onclick="exportExcel()">
+        <div class="exp-ico">📊</div>
+        <div class="exp-name">Excel / Google Sheets</div>
+        <div class="exp-desc">Download .xlsx — upload to Google Drive to open as Sheets automatically</div>
+        <div class="exp-badge">↓ Download</div>
+      </div>
+      <div class="exp-card" onclick="exportPDF()">
+        <div class="exp-ico">📄</div>
+        <div class="exp-name">Customer PDF</div>
+        <div class="exp-desc">Branded print-ready document to share directly with your customer</div>
+        <div class="exp-badge">Print / Save PDF</div>
+      </div>
+      <div class="exp-card" onclick="showShare()">
+        <div class="exp-ico">🔗</div>
+        <div class="exp-name">Share Link</div>
+        <div class="exp-desc">Copy a link that opens this exact plan — anyone can view and edit a copy</div>
+        <div class="exp-badge">Copy Link</div>
+      </div>
+    </div>
+    <div class="plan-preview">
+      <div class="pv-hdr">
+        <div class="pv-sq">SQUARE ENTERPRISE ONBOARDING</div>
+        <div class="pv-ttl" id="pv-ttl">Project Plan</div>
+        <div class="pv-meta" id="pv-meta"></div>
+      </div>
+      <div class="pv-body">
+        <div class="pv-section"><div class="pv-sec-lbl">Overview</div><div id="pv-overview"></div></div>
+        <div class="pv-section"><div class="pv-sec-lbl">Key Milestones</div><div id="pv-miles"></div></div>
+        <div class="pv-section"><div class="pv-sec-lbl">Team</div><div id="pv-team"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PRINT VIEW ═══ -->
+<div id="pv">
+  <div class="pp pp-cover">
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--gd);letter-spacing:1px;text-transform:uppercase;margin-bottom:20px">Square Enterprise Onboarding</div>
+      <div id="pp-cust" style="font-size:44px;font-weight:900;line-height:1.1;margin-bottom:14px">Project Plan</div>
+      <div id="pp-tag" style="font-size:16px;color:#94a3b8"></div>
+    </div>
+    <div id="pp-cover-meta" style="font-size:14px;color:#cbd5e1;line-height:2.2"></div>
+  </div>
+  <div class="pp pp-body" id="pp-body"></div>
+</div>
+
+<!-- ═══ SHARE MODAL ═══ -->
+<div id="share-modal">
+  <div class="sm-box">
+    <div class="sm-h">Share this plan</div>
+    <p class="sm-s">Anyone with this link can open and edit a copy in their browser — no account needed.</p>
+    <div class="sm-row">
+      <input class="sm-inp" id="sm-url" readonly value="">
+      <button class="btn-g" onclick="copyShareUrl()">Copy</button>
+    </div>
+    <button class="btn-out" style="width:100%;margin-top:12px" onclick="document.getElementById('share-modal').classList.remove('open')">Close</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════
+   CONSTANTS
+═══════════════════════════════════════ */
+const PH_COLORS=['#16a085','#d97706','#e05b2b','#2563eb','#7c3aed','#0891b2','#9333ea'];
+const AUDIO_EXTS=['.mp3','.wav','.m4a','.mp4','.ogg','.webm','.aac','.flac'];
+const isAudio=n=>AUDIO_EXTS.some(e=>n.toLowerCase().endsWith(e));
+
+const DEFAULT_PHASES=[
+  {name:'Phase 1 – Discovery & Planning',color:'#16a085',open:true,tasks:[
+    {name:'Kick-off call',owner:'PM',week:1,dur:1},
+    {name:'Stakeholder mapping',owner:'PM',week:1,dur:1},
+    {name:'Current-state assessment',owner:'Solutions',week:2,dur:2},
+    {name:'Risk register setup',owner:'PM',week:2,dur:1},
+    {name:'Project charter sign-off',owner:'PM',week:3,dur:1}
+  ]},
+  {name:'Phase 2 – Commercial & Legal',color:'#d97706',open:false,tasks:[
+    {name:'Contract & MSA review',owner:'Legal',week:2,dur:2},
+    {name:'Data processing agreement',owner:'Legal',week:3,dur:1},
+    {name:'Hardware quote approval',owner:'AE',week:3,dur:1},
+    {name:'PO / payment terms confirmed',owner:'Finance',week:4,dur:1}
+  ]},
+  {name:'Phase 3 – Technical Setup',color:'#e05b2b',open:false,tasks:[
+    {name:'Account & location provisioning',owner:'Onboarding',week:4,dur:1},
+    {name:'Menu build & configuration',owner:'Onboarding',week:4,dur:3},
+    {name:'Integration setup (PMS/EPOS)',owner:'Integrations',week:5,dur:3},
+    {name:'Hardware staging & testing',owner:'HW Team',week:6,dur:2},
+    {name:'Payment processing setup',owner:'Onboarding',week:5,dur:1}
+  ]},
+  {name:'Phase 4 – UAT & Training',color:'#2563eb',open:false,tasks:[
+    {name:'UAT test scripts prepared',owner:'PM',week:7,dur:1},
+    {name:'Customer UAT session',owner:'PM + Client',week:8,dur:1},
+    {name:'Staff training — front of house',owner:'Trainer',week:8,dur:2},
+    {name:'Manager / back-office training',owner:'Trainer',week:9,dur:1},
+    {name:'UAT sign-off',owner:'Client',week:9,dur:1}
+  ]},
+  {name:'Phase 5 – Go-Live',color:'#7c3aed',open:false,tasks:[
+    {name:'Go/No-Go review',owner:'PM',week:10,dur:1},
+    {name:'On-site launch support',owner:'HW Team',week:10,dur:2},
+    {name:'Day-1 hypercare',owner:'Support',week:10,dur:1},
+    {name:'Post-launch check-in',owner:'PM',week:11,dur:1}
+  ]},
+  {name:'Phase 6 – Stabilisation',color:'#0891b2',open:false,tasks:[
+    {name:'30-day business review',owner:'CSM',week:14,dur:1},
+    {name:'Issue resolution tracking',owner:'Support',week:11,dur:4},
+    {name:'Performance dashboard setup',owner:'CSM',week:13,dur:1}
+  ]},
+  {name:'Phase 7 – Expansion & Optimisation',color:'#9333ea',open:false,tasks:[
+    {name:'60-day review & upsell assessment',owner:'AE + CSM',week:18,dur:1},
+    {name:'Feature adoption review',owner:'CSM',week:20,dur:1},
+    {name:'Roadmap alignment',owner:'AE',week:22,dur:1}
+  ]}
+];
+
+const DEFAULT_GNG=[
+  'Menu fully configured and tested',
+  'All hardware staged and serial numbers recorded',
+  'Payment processing live and tested',
+  'Staff training completed (>80% attendance)',
+  'POS offline mode tested',
+  'All integrations tested end-to-end',
+  'Customer sign-off received',
+  'Hypercare team briefed and on standby',
+  'Rollback plan documented'
+];
+
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+let S = {
+  charter:{account:'',pm:'',industry:'',numLocations:1,goLive:'',kickoff:'',summary:'',contractValue:'',products:''},
+  squareTeam:[{name:'',role:'Project Manager',email:''},{name:'',role:'Solutions Engineer',email:''}],
+  clientTeam:[{name:'',role:'Project Lead',email:''},{name:'',role:'IT Lead',email:''}],
+  cadence:{steering:'Weekly',working:'Weekly',channel:'',reporting:'Weekly written update'},
+  scope:{
+    inScope:['Square POS deployment','Menu configuration','Hardware staging & setup','Staff training','Go-live support'],
+    outScope:['Third-party POS migration','Custom hardware modifications','Network infrastructure'],
+    success:['All locations live by go-live date','Staff trained and confident on Day 1','All integrations tested and signed off']
+  },
+  phases:JSON.parse(JSON.stringify(DEFAULT_PHASES)),
+  integrations:[],
+  locations:[],
+  gng:DEFAULT_GNG.map(t=>({text:t,done:false}))
+};
+
+/* ═══════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════ */
+let curStage=1, curStep=1;
+
+function goTo(n){
+  document.querySelectorAll('.stage').forEach((el,i)=>{
+    el.classList.toggle('active', i+1===n);
+  });
+  curStage=n;
+  // Journey bar
+  for(let i=1;i<=5;i++){
+    const j=document.getElementById('js'+i);
+    if(!j) continue;
+    j.classList.toggle('active',i===n);
+    j.classList.toggle('done',i<n);
+  }
+  document.getElementById('nav-exp').style.display=n>=4?'':'none';
+  if(n===4){renderBuilder();}
+  if(n===5){renderExport();}
+  window.scrollTo(0,0);
+}
+
+function jumpTo(n){
+  if(n===curStage) return;
+  if(n>3 && curStage<3) return;
+  goTo(n);
+}
+
+function skipToBuilder(){goTo(4);}
+
+/* ═══════════════════════════════════════
+   STAGE 1 — INTAKE
+═══════════════════════════════════════ */
+let files=[];
+
+function saveKeys(){
+  const a=document.getElementById('k-ant').value;
+  const o=document.getElementById('k-oai').value;
+  if(a) localStorage.setItem('sq_ant',a);
+  if(o) localStorage.setItem('sq_oai',o);
+}
+
+function dzOver(e,on){e.preventDefault();document.getElementById('dz').classList.toggle('over',on);}
+function onDrop(e){e.preventDefault();dzOver(e,false);handleFiles(e.dataTransfer.files);}
+
+function handleFiles(flist){
+  Array.from(flist).forEach(f=>{
+    const idx=files.length;
+    files.push({file:f,name:f.name,content:null,status:'reading',transcribed:false});
+    renderFiles();
+    readFile(idx);
+  });
+}
+
+function renderFiles(){
+  const el=document.getElementById('flist');
+  if(!files.length){el.innerHTML='';checkReady();return;}
+  el.innerHTML=files.map((f,i)=>`
+    <div class="frow">
+      <span class="frow-ico">${fIcon(f.name)}</span>
+      <span class="frow-name">${esc(f.name)}${isAudio(f.name)?'<span class="audio-tag">AUDIO</span>':''}</span>
+      <span class="frow-size">${f.file?Math.round(f.file.size/1024)+'KB':''}</span>
+      <span class="frow-badge ${f.status}">${fLabel(f.status)}</span>
+      <button class="rm-btn" onclick="removeFile(${i})">×</button>
+    </div>`).join('');
+  checkReady();
+}
+
+function fIcon(n){
+  if(n.toLowerCase().endsWith('.pdf')) return '📕';
+  if(n.toLowerCase().endsWith('.docx')||n.toLowerCase().endsWith('.doc')) return '📘';
+  if(n.toLowerCase().endsWith('.csv')) return '📊';
+  if(isAudio(n)) return '🎙️';
+  return '📄';
+}
+function fLabel(s){
+  return {reading:'⏳ Reading…',transcribing:'🎙️ Transcribing…',ready:'✓ Ready',warn:'⚠ Partial',error:'✗ Error'}[s]||s;
+}
+function removeFile(i){files.splice(i,1);renderFiles();}
+
+function checkReady(){
+  const busy=files.some(f=>f.status==='reading'||f.status==='transcribing');
+  const has=files.some(f=>f.status==='ready'||f.status==='warn');
+  const btn=document.getElementById('run-btn');
+  btn.disabled=busy||!has;
+  const t=files.find(f=>f.status==='transcribing');
+  btn.textContent=t?'🎙️ Transcribing audio…':busy?'⏳ Reading files…':'✦ Analyse with AI & Build Plan';
+}
+
+async function readFile(idx){
+  const fo=files[idx];
+  try{
+    const n=fo.name.toLowerCase();
+    if(isAudio(n)){
+      await readAudio(idx);
+    } else if(n.endsWith('.pdf')){
+      await readPDF(idx);
+    } else if(n.endsWith('.docx')||n.endsWith('.doc')){
+      await readDOCX(idx);
+    } else {
+      files[idx].content=await fo.file.text();
+      files[idx].status='ready';
+    }
+  } catch(e){
+    files[idx].status='error';
+    files[idx].content='';
+    console.warn('readFile error',e);
+  }
+  renderFiles();
+}
+
+async function readPDF(idx){
+  if(!window.pdfjsLib){
+    await loadSrc('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+  }
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const ab=await files[idx].file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:ab}).promise;
+  let txt='';
+  for(let p=1;p<=Math.min(pdf.numPages,40);p++){
+    const pg=await pdf.getPage(p);
+    const tc=await pg.getTextContent();
+    txt+=tc.items.map(i=>i.str).join(' ')+'\n';
+  }
+  files[idx].content=txt;
+  files[idx].status=txt.trim().length>50?'ready':'warn';
+}
+
+async function readDOCX(idx){
+  if(!window.mammoth){
+    await loadSrc('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
+  }
+  const ab=await files[idx].file.arrayBuffer();
+  const r=await mammoth.extractRawText({arrayBuffer:ab});
+  files[idx].content=r.value||'';
+  files[idx].status=r.value&&r.value.trim().length>30?'ready':'warn';
+}
+
+async function readAudio(idx){
+  const oai=document.getElementById('k-oai').value||localStorage.getItem('sq_oai')||'';
+  if(!oai){
+    files[idx].status='error';
+    showErr('Add your OpenAI API key above to transcribe audio files.');
+    return;
+  }
+  files[idx].status='transcribing';
+  renderFiles();
+  const fd=new FormData();
+  fd.append('file',files[idx].file,files[idx].name);
+  fd.append('model','whisper-1');
+  fd.append('response_format','text');
+  fd.append('prompt','Sales call about a Square POS enterprise onboarding deal. Extract customer name, locations, go-live dates, products, and team members.');
+  const r=await fetch('https://api.openai.com/v1/audio/transcriptions',{
+    method:'POST',
+    headers:{'Authorization':'Bearer '+oai},
+    body:fd
+  });
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error('Whisper: '+(e.error?.message||r.statusText));}
+  const txt=await r.text();
+  files[idx].content='[CALL TRANSCRIPT — '+files[idx].name+']\n\n'+txt;
+  files[idx].status=txt.trim().length>50?'ready':'warn';
+  files[idx].transcribed=true;
+}
+
+/* ═══════════════════════════════════════
+   STAGE 2 — AI ANALYSIS
+═══════════════════════════════════════ */
+async function runAnalysis(){
+  const ant=document.getElementById('k-ant').value||localStorage.getItem('sq_ant')||'';
+  if(!ant){showErr('Enter your Anthropic API key to continue.');return;}
+  hideErr();
+  goTo(2);
+  const log=document.getElementById('proc-log');
+  const addLog=m=>{log.innerHTML+=`<div>${m}</div>`;log.scrollTop=9999;};
+  const hasAudio=files.some(f=>f.transcribed);
+  const ph=document.getElementById('proc-h');
+  if(ph) ph.textContent=hasAudio?'Analysing transcripts & documents…':'Analysing your documents…';
+
+  const allTxt=files.map(f=>`--- ${f.name} ---\n${f.content||''}`).join('\n\n');
+  addLog('📂 '+files.length+' file(s) prepared ('+(allTxt.length/1000).toFixed(1)+'k chars)');
+  if(hasAudio) addLog('🎙️ '+files.filter(f=>f.transcribed).length+' call transcript(s) included');
+  addLog('🤖 Sending to Claude claude-opus-4-6…');
+
+  const prompt=`You are an expert Square enterprise onboarding project manager.
+Analyse the documents and extract structured data for a project plan.
+Return ONLY valid JSON with this exact schema:
+
+{
+  "charter": {
+    "account": "customer name",
+    "pm": "Square PM if found",
+    "industry": "industry/vertical",
+    "numLocations": 1,
+    "goLive": "YYYY-MM-DD or empty",
+    "kickoff": "YYYY-MM-DD or empty",
+    "summary": "2-3 sentence executive summary",
+    "contractValue": "dollar amount if found",
+    "products": "Square products mentioned"
+  },
+  "squareTeam": [{"name":"","role":"","email":""}],
+  "clientTeam": [{"name":"","role":"","email":""}],
+  "scope": {
+    "inScope": ["item1"],
+    "outScope": ["item1"],
+    "success": ["criterion1"]
+  },
+  "integrations": [{"name":"","status":"Pending","notes":""}],
+  "locations": [{"name":"","address":"","type":"Venue","terminals":1,"kds":0,"printers":1}]
+}
+
+Leave "phases" out — defaults will be used.
+Extract every name, date, location, product, and integration you can find.
+Use empty strings for unknown fields.
+
+DOCUMENTS:
+${allTxt.substring(0,60000)}`;
+
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key':ant,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({model:'claude-opus-4-6',max_tokens:4096,messages:[{role:'user',content:prompt}]})
+    });
+    if(!resp.ok){const e=await resp.json().catch(()=>({}));throw new Error(e.error?.message||resp.statusText);}
+    const data=await resp.json();
+    const raw=data.content[0].text;
+    const m=raw.match(/\{[\s\S]*\}/);
+    if(!m) throw new Error('No JSON found in Claude response');
+    const ex=JSON.parse(m[0]);
+    addLog('✓ Extraction complete!');
+    mergeState(ex);
+    setTimeout(()=>{buildExtractedUI(ex);goTo(3);},600);
+  } catch(e){
+    addLog('✗ Error: '+e.message);
+    setTimeout(()=>{goTo(1);showErr('AI error: '+e.message);},1000);
+  }
+}
+
+function mergeState(ex){
+  if(ex.charter) Object.assign(S.charter,ex.charter);
+  if(ex.squareTeam?.length) S.squareTeam=ex.squareTeam;
+  if(ex.clientTeam?.length) S.clientTeam=ex.clientTeam;
+  if(ex.scope?.inScope?.length) S.scope.inScope=ex.scope.inScope;
+  if(ex.scope?.outScope?.length) S.scope.outScope=ex.scope.outScope;
+  if(ex.scope?.success?.length) S.scope.success=ex.scope.success;
+  if(ex.integrations?.length) S.integrations=ex.integrations;
+  if(ex.locations?.length) S.locations=ex.locations;
+  if(!S.phases?.length) S.phases=JSON.parse(JSON.stringify(DEFAULT_PHASES));
+}
+
+/* ═══════════════════════════════════════
+   STAGE 3 — EXTRACTED PREVIEW
+═══════════════════════════════════════ */
+function buildExtractedUI(ex){
+  // Confidence
+  let score=0;
+  if(ex.charter?.account) score+=20;
+  if(ex.charter?.goLive) score+=15;
+  if(ex.charter?.summary) score+=15;
+  if(ex.squareTeam?.length) score+=10;
+  if(ex.clientTeam?.length) score+=10;
+  if(ex.integrations?.length) score+=15;
+  if(ex.locations?.length) score+=15;
+  score=Math.min(score,95);
+  const fill=document.getElementById('conf-fill');
+  const txt=document.getElementById('conf-txt');
+  if(fill) setTimeout(()=>{fill.style.width=score+'%';},100);
+  if(txt) txt.textContent=`Confidence: ${score}% — ${score>=70?'High — ready to build':'Medium — review below before building'}`;
+
+  // Cards
+  const cards=document.getElementById('ex-cards');
+  if(cards) cards.innerHTML=[
+    ['🏢 Customer',ex.charter?.account||'—',''],
+    ['📅 Go-Live',ex.charter?.goLive||'TBD',ex.charter?.kickoff?'Kick-off: '+ex.charter.kickoff:''],
+    ['📍 Locations',ex.locations?.length||ex.charter?.numLocations||'—',ex.locations?.map(l=>l.name).slice(0,2).join(', ')||''],
+    ['💰 Contract',ex.charter?.contractValue||'—',ex.charter?.products||''],
+    ['🔗 Integrations',ex.integrations?.length||0,ex.integrations?.slice(0,2).map(i=>i.name).join(', ')||'None detected'],
+    ['👥 Team',(ex.squareTeam?.length||0)+(ex.clientTeam?.length||0),(ex.squareTeam?.length||0)+' Square · '+(ex.clientTeam?.length||0)+' Client']
+  ].map(([lbl,val,sub])=>`
+    <div class="ex-card">
+      <div class="ex-card-lbl">${lbl}</div>
+      <div class="ex-card-val${typeof val==='number'?' big':''}">${val}</div>
+      ${sub?`<div style="font-size:11px;color:var(--t3);margin-top:3px">${sub}</div>`:''}
+    </div>`).join('');
+
+  // Sections
+  const secs=document.getElementById('ex-secs');
+  if(secs){
+    let h='';
+    if(ex.scope?.inScope?.length){
+      h+=`<div class="ex-sec"><div class="ex-sec-h">📋 Scope</div>
+        <div>${ex.scope.inScope.slice(0,5).map(i=>`<span class="etag gn">✓ ${esc(i)}</span>`).join('')}</div>
+        ${ex.scope.outScope?.length?`<div style="margin-top:6px">${ex.scope.outScope.slice(0,3).map(i=>`<span class="etag rd">✗ ${esc(i)}</span>`).join('')}</div>`:''}
+      </div>`;
+    }
+    if(ex.charter?.summary){
+      h+=`<div class="ex-sec"><div class="ex-sec-h">📝 Summary</div>
+        <p style="font-size:13px;color:var(--t4);line-height:1.65">${esc(ex.charter.summary)}</p></div>`;
+    }
+    secs.innerHTML=h;
+  }
+}
+
+/* ═══════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════ */
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmtDate(s){if(!s)return'';try{return new Date(s+'T12:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});}catch{return s;}}
+function showErr(m){const e=document.getElementById('err-msg');if(e){e.textContent=m;e.style.display='block';}}
+function hideErr(){const e=document.getElementById('err-msg');if(e)e.style.display='none';}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+async function loadSrc(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+</script>
+
+<script>
+/* ═══════════════════════════════════════
+   STAGE 4 — BUILDER
+═══════════════════════════════════════ */
+function setStep(n){
+  curStep=n;
+  document.querySelectorAll('.bpanel').forEach((el,i)=>el.classList.toggle('active',i+1===n));
+  document.querySelectorAll('#bs-nav .bs-item').forEach(el=>el.classList.toggle('active',parseInt(el.dataset.step)===n));
+  const bf=document.getElementById('bf-step');
+  if(bf) bf.textContent=`Step ${n} of 7`;
+  document.getElementById('bf-back').style.display=n>1?'':'none';
+  document.getElementById('bf-next').textContent=n===7?'Export →':'Next →';
+  // Re-render the active step
+  const renders={1:fillCharter,2:renderTeam,3:renderScope,4:renderPhases,5:renderIntegrations,6:renderLocations,7:renderReview};
+  if(renders[n]) renders[n]();
+}
+function stepBack(){if(curStep>1)setStep(curStep-1);}
+function stepNext(){if(curStep<7)setStep(curStep+1);else goTo(5);}
+
+function renderBuilder(){
+  fillCharter();
+  setStep(curStep);
+}
+
+/* ── Step 1: Charter ── */
+function fillCharter(){
+  const m={
+    'c-account':'account','c-pm':'pm','c-industry':'industry',
+    'c-locs':'numLocations','c-golive':'goLive','c-kickoff':'kickoff',
+    'c-summary':'summary','c-contract':'contractValue','c-products':'products'
+  };
+  Object.entries(m).forEach(([id,k])=>{
+    const el=document.getElementById(id);
+    if(el&&S.charter[k]!==undefined) el.value=S.charter[k];
+  });
+}
+
+/* ── Step 2: Team ── */
+function renderTeam(){
+  renderTeamBody('sq-body',S.squareTeam,'sq');
+  renderTeamBody('cl-body',S.clientTeam,'cl');
+  const cf={'c-steering':'steering','c-working':'working','c-channel':'channel','c-reporting':'reporting'};
+  Object.entries(cf).forEach(([id,k])=>{
+    const el=document.getElementById(id);
+    if(el) el.value=S.cadence[k]||'';
+  });
+}
+
+function renderTeamBody(bodyId,arr,pfx){
+  const el=document.getElementById(bodyId);
+  if(!el) return;
+  const key=pfx==='sq'?'squareTeam':'clientTeam';
+  el.innerHTML=arr.map((m,i)=>`<tr>
+    <td><input value="${esc(m.name)}" placeholder="Name" oninput="S.${key}[${i}].name=this.value"></td>
+    <td><input value="${esc(m.role)}" placeholder="Role" oninput="S.${key}[${i}].role=this.value"></td>
+    <td><input value="${esc(m.email||'')}" placeholder="Email" oninput="S.${key}[${i}].email=this.value"></td>
+    <td><button class="rm-btn" onclick="removeTeam('${pfx}',${i})">×</button></td>
+  </tr>`).join('');
+}
+
+function addMember(pfx){
+  if(pfx==='sq') S.squareTeam.push({name:'',role:'',email:''});
+  else S.clientTeam.push({name:'',role:'',email:''});
+  renderTeam();
+}
+function removeTeam(pfx,i){
+  if(pfx==='sq') S.squareTeam.splice(i,1);
+  else S.clientTeam.splice(i,1);
+  renderTeam();
+}
+
+/* ── Step 3: Scope ── */
+function renderScope(){
+  renderScopeList('in-scope',S.scope.inScope,'inScope');
+  renderScopeList('out-scope',S.scope.outScope,'outScope');
+  renderScopeList('success-sc',S.scope.success,'success');
+}
+function renderScopeList(id,arr,key){
+  const el=document.getElementById(id);
+  if(!el) return;
+  el.innerHTML=arr.map((v,i)=>`<div class="scope-row">
+    <input value="${esc(v)}" placeholder="Item…" oninput="S.scope.${key}[${i}]=this.value">
+    <button class="rm-btn" onclick="S.scope.${key}.splice(${i},1);renderScope()">×</button>
+  </div>`).join('');
+}
+function addScope(type){
+  if(type==='in') S.scope.inScope.push('');
+  else if(type==='out') S.scope.outScope.push('');
+  else S.scope.success.push('');
+  renderScope();
+}
+
+/* ── Step 4: Phases ── */
+function renderPhases(){
+  const el=document.getElementById('phases-list');
+  if(!el) return;
+  el.innerHTML=S.phases.map((ph,pi)=>`
+    <div class="ph-card ${ph.open?'open':''}" id="phc-${pi}">
+      <div class="ph-hdr" onclick="togglePhase(${pi})">
+        <span class="ph-dot" style="background:${ph.color}"></span>
+        <input class="ph-name-inp" value="${esc(ph.name)}" onclick="event.stopPropagation()"
+          oninput="S.phases[${pi}].name=this.value">
+        <span class="ph-count">${ph.tasks.length} tasks</span>
+        <span class="ph-chev">▼</span>
+        <button class="rm-btn" onclick="event.stopPropagation();removePhase(${pi})" style="margin-left:4px">×</button>
+      </div>
+      <div class="ph-body">
+        <div class="task-hdr"><span>Task</span><span>Owner</span><span>Week</span><span>Dur</span><span></span></div>
+        ${ph.tasks.map((t,ti)=>`
+          <div class="task-row">
+            <input value="${esc(t.name)}" placeholder="Task name" oninput="S.phases[${pi}].tasks[${ti}].name=this.value">
+            <input value="${esc(t.owner||'')}" placeholder="Owner" oninput="S.phases[${pi}].tasks[${ti}].owner=this.value">
+            <input type="number" min="1" value="${t.week||1}" oninput="S.phases[${pi}].tasks[${ti}].week=+this.value||1">
+            <input type="number" min="1" value="${t.dur||1}" oninput="S.phases[${pi}].tasks[${ti}].dur=+this.value||1">
+            <button class="rm-btn" onclick="S.phases[${pi}].tasks.splice(${ti},1);renderPhases()">×</button>
+          </div>`).join('')}
+        <button class="btn-out" style="font-size:11px;margin-top:8px" onclick="addTask(${pi})">+ Add task</button>
+      </div>
+    </div>`).join('');
+}
+function togglePhase(i){S.phases[i].open=!S.phases[i].open;renderPhases();}
+function addPhase(){
+  const i=S.phases.length;
+  S.phases.push({name:`Phase ${i+1} – New Phase`,color:PH_COLORS[i%7],open:true,tasks:[]});
+  renderPhases();
+}
+function removePhase(i){S.phases.splice(i,1);renderPhases();}
+function addTask(pi){S.phases[pi].tasks.push({name:'',owner:'',week:1,dur:1});renderPhases();}
+
+/* ── Step 5: Integrations ── */
+function renderIntegrations(){
+  const el=document.getElementById('int-list');
+  if(!el) return;
+  if(!S.integrations.length){
+    el.innerHTML='<p style="color:var(--t3);font-size:13px;padding:8px 0">No integrations added yet.</p>';
+    return;
+  }
+  el.innerHTML=S.integrations.map((it,i)=>`
+    <div class="int-card">
+      <div class="int-hdr">
+        <span class="int-num">${i+1}</span>
+        <input style="flex:1;background:transparent;border:none;font-weight:700;font-size:13px;color:var(--t1);outline:none"
+          value="${esc(it.name)}" placeholder="Integration name" oninput="S.integrations[${i}].name=this.value">
+        <select class="finp sm" style="width:120px" oninput="S.integrations[${i}].status=this.value">
+          ${['Pending','In Progress','Testing','Complete','Blocked'].map(s=>`<option ${it.status===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+        <button class="rm-btn" onclick="S.integrations.splice(${i},1);renderIntegrations()">×</button>
+      </div>
+      <div class="int-body">
+        <input class="finp sm" style="width:100%" value="${esc(it.notes||'')}" placeholder="Notes / vendor contact"
+          oninput="S.integrations[${i}].notes=this.value">
+      </div>
+    </div>`).join('');
+}
+function addIntegration(){S.integrations.push({name:'',status:'Pending',notes:''});renderIntegrations();}
+
+/* ── Step 6: Locations ── */
+function renderLocations(){
+  const el=document.getElementById('locs-list');
+  if(!el) return;
+  if(!S.locations.length){
+    el.innerHTML='<p style="color:var(--t3);font-size:13px;padding:8px 0">No locations added. Click + Add location below.</p>';
+    return;
+  }
+  el.innerHTML=S.locations.map((loc,i)=>`
+    <div class="loc-card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+        <input class="finp" style="flex:1;font-weight:700" placeholder="Location name" value="${esc(loc.name)}"
+          oninput="S.locations[${i}].name=this.value">
+        <select class="finp sm" style="width:120px" oninput="S.locations[${i}].type=this.value">
+          ${['Venue','Restaurant','Retail','Stadium','Arena','Office','Other'].map(t=>`<option ${loc.type===t?'selected':''}>${t}</option>`).join('')}
+        </select>
+        <button class="rm-btn" onclick="S.locations.splice(${i},1);renderLocations()">×</button>
+      </div>
+      <input class="finp sm" style="width:100%;margin-bottom:10px" placeholder="Address" value="${esc(loc.address||'')}"
+        oninput="S.locations[${i}].address=this.value">
+      <div class="hw-grid">
+        <div class="hw-item"><label>POS Terminals</label>
+          <input class="finp" type="number" min="0" value="${loc.terminals||0}" oninput="S.locations[${i}].terminals=+this.value||0">
+        </div>
+        <div class="hw-item"><label>KDS Screens</label>
+          <input class="finp" type="number" min="0" value="${loc.kds||0}" oninput="S.locations[${i}].kds=+this.value||0">
+        </div>
+        <div class="hw-item"><label>Printers</label>
+          <input class="finp" type="number" min="0" value="${loc.printers||0}" oninput="S.locations[${i}].printers=+this.value||0">
+        </div>
+        <div class="hw-item"><label>Card Readers</label>
+          <input class="finp" type="number" min="0" value="${loc.readers||0}" oninput="S.locations[${i}].readers=+this.value||0">
+        </div>
+      </div>
+    </div>`).join('');
+}
+function addLocation(){
+  S.locations.push({name:'',address:'',type:'Venue',terminals:1,kds:0,printers:1,readers:0});
+  renderLocations();
+}
+
+/* ── Step 7: Review ── */
+function renderReview(){
+  renderStats();
+  renderGNG();
+  renderGantt('gantt-preview');
+}
+
+function renderStats(){
+  const el=document.getElementById('stats-bar');
+  if(!el) return;
+  const tt=S.phases.reduce((a,p)=>a+p.tasks.length,0);
+  el.innerHTML=[
+    ['Phases',S.phases.length],
+    ['Tasks',tt],
+    ['Locations',S.locations.length||S.charter.numLocations||'—'],
+    ['Team',(S.squareTeam.filter(m=>m.name).length)+(S.clientTeam.filter(m=>m.name).length)]
+  ].map(([l,v])=>`<div><span class="sb-num">${v}</span><span class="sb-lbl">${l}</span></div>`).join('');
+}
+
+function renderGNG(){
+  const el=document.getElementById('gng-list');
+  if(!el) return;
+  el.innerHTML=S.gng.map((c,i)=>`
+    <div class="gng-row ${c.done?'done':''}" onclick="S.gng[${i}].done=!S.gng[${i}].done;renderGNG()">
+      <span style="font-size:18px">${c.done?'✅':'⬜'}</span>
+      <span class="gtxt">${esc(c.text)}</span>
+    </div>`).join('');
+}
+
+function renderGantt(containerId){
+  const el=document.getElementById(containerId);
+  if(!el) return;
+  let maxW=12;
+  S.phases.forEach(ph=>ph.tasks.forEach(t=>{maxW=Math.max(maxW,(t.week||1)+(t.dur||1)-1);}));
+  const cols=Array.from({length:maxW},(_,i)=>i+1);
+  const colW=26;
+  const nameW=170;
+  const totalW=nameW+maxW*colW;
+
+  let h=`<div style="min-width:${totalW}px;font-size:11px">`;
+  // Header row
+  h+=`<div style="display:grid;grid-template-columns:${nameW}px repeat(${maxW},${colW}px);position:sticky;top:0;background:#f8fafc;z-index:1">`;
+  h+=`<div style="padding:5px 8px;font-weight:700;color:var(--t3);border-bottom:2px solid var(--bd)">Task</div>`;
+  cols.forEach(w=>h+=`<div style="text-align:center;padding:5px 0;font-weight:600;color:var(--t3);border-left:1px solid var(--bd);border-bottom:2px solid var(--bd);font-size:10px">W${w}</div>`);
+  h+='</div>';
+
+  // Phase rows
+  S.phases.forEach(ph=>{
+    h+=`<div style="display:grid;grid-template-columns:${nameW}px repeat(${maxW},${colW}px);background:${ph.color}18;border-top:2px solid ${ph.color}44">`;
+    h+=`<div style="grid-column:1/-1;padding:4px 8px;font-weight:700;color:${ph.color};font-size:10px;text-transform:uppercase;letter-spacing:.4px">${esc(ph.name)}</div>`;
+    h+='</div>';
+    ph.tasks.forEach(t=>{
+      const w=t.week||1,d=t.dur||1;
+      h+=`<div style="display:grid;grid-template-columns:${nameW}px repeat(${maxW},${colW}px)">`;
+      h+=`<div style="padding:3px 8px;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:1px solid #f0f4f8" title="${esc(t.name)}">${esc(t.name)}</div>`;
+      cols.forEach(wk=>{
+        const inBar=wk>=w&&wk<w+d;
+        const isStart=wk===w, isEnd=wk===w+d-1;
+        const rad=isStart&&isEnd?'4px':isStart?'4px 0 0 4px':isEnd?'0 4px 4px 0':'0';
+        h+=`<div style="border-left:1px solid #f0f4f8;border-bottom:1px solid #f0f4f8;padding:2px;display:flex;align-items:center;justify-content:center">`;
+        if(inBar) h+=`<div style="width:100%;height:14px;background:${ph.color};border-radius:${rad};opacity:.85"></div>`;
+        h+='</div>';
+      });
+      h+='</div>';
+    });
+  });
+  h+='</div>';
+  el.innerHTML=h;
+}
+</script>
+
+<script>
+/* ═══════════════════════════════════════
+   STAGE 5 — EXPORT PREVIEW
+═══════════════════════════════════════ */
+function renderExport(){
+  // Live preview
+  const ttl=document.getElementById('pv-ttl');
+  if(ttl) ttl.textContent=S.charter.account||'Project Plan';
+  const meta=document.getElementById('pv-meta');
+  if(meta) meta.textContent=[
+    S.charter.pm?'PM: '+S.charter.pm:'',
+    S.charter.goLive?'Go-Live: '+fmtDate(S.charter.goLive):'',
+    (S.locations.length||S.charter.numLocations)>1?((S.locations.length||S.charter.numLocations)+' locations'):''
+  ].filter(Boolean).join(' · ');
+
+  const ov=document.getElementById('pv-overview');
+  if(ov) ov.innerHTML=`<p style="font-size:13px;color:var(--t2);line-height:1.65">${esc(S.charter.summary)||'No summary provided.'}</p>`;
+
+  const ml=document.getElementById('pv-miles');
+  if(ml) ml.innerHTML=S.phases.slice(0,5).map(ph=>`
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px">
+      <span style="width:9px;height:9px;border-radius:50%;background:${ph.color};flex-shrink:0;display:inline-block"></span>
+      <span style="font-size:13px;font-weight:600;color:var(--t1)">${esc(ph.name)}</span>
+      <span style="font-size:11px;color:var(--t3);margin-left:auto">${ph.tasks.length} tasks</span>
+    </div>`).join('');
+
+  const tm=document.getElementById('pv-team');
+  if(tm) tm.innerHTML=`
+    <div style="display:flex;gap:28px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:10px;font-weight:700;color:var(--t3);margin-bottom:6px;text-transform:uppercase">Square</div>
+        ${S.squareTeam.filter(m=>m.name).map(m=>`<div style="font-size:13px;color:var(--t1);margin-bottom:3px">${esc(m.name)} <span style="color:var(--t3)">· ${esc(m.role)}</span></div>`).join('')||'<span style="color:var(--t3);font-size:12px">—</span>'}
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;color:var(--t3);margin-bottom:6px;text-transform:uppercase">Client</div>
+        ${S.clientTeam.filter(m=>m.name).map(m=>`<div style="font-size:13px;color:var(--t1);margin-bottom:3px">${esc(m.name)} <span style="color:var(--t3)">· ${esc(m.role)}</span></div>`).join('')||'<span style="color:var(--t3);font-size:12px">—</span>'}
+      </div>
+    </div>`;
+
+  renderPrintView();
+}
+
+/* ═══════════════════════════════════════
+   PRINT VIEW
+═══════════════════════════════════════ */
+function renderPrintView(){
+  const cn=document.getElementById('pp-cust');
+  if(cn) cn.textContent=S.charter.account||'Project Plan';
+  const tag=document.getElementById('pp-tag');
+  if(tag) tag.textContent=(S.charter.industry?'Square Enterprise Onboarding — '+S.charter.industry:'Square Enterprise Onboarding');
+  const cm=document.getElementById('pp-cover-meta');
+  if(cm) cm.innerHTML=[
+    S.charter.pm?`<div>Project Manager: ${esc(S.charter.pm)}</div>`:'',
+    S.charter.kickoff?`<div>Kick-off: ${fmtDate(S.charter.kickoff)}</div>`:'',
+    S.charter.goLive?`<div>Go-Live: ${fmtDate(S.charter.goLive)}</div>`:'',
+    S.charter.contractValue?`<div>Contract Value: ${esc(S.charter.contractValue)}</div>`:''
+  ].filter(Boolean).join('');
+
+  const body=document.getElementById('pp-body');
+  if(!body) return;
+  const tt=S.phases.reduce((a,p)=>a+p.tasks.length,0);
+
+  body.innerHTML=`
+    <div class="pp-rule"></div>
+    <h2 style="font-size:22px;font-weight:800;color:#0f172a;margin-bottom:6px">Executive Summary</h2>
+    <p style="font-size:14px;color:#475569;line-height:1.75;margin-bottom:28px">${esc(S.charter.summary)||'No summary provided.'}</p>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:32px">
+      ${[['Phases',S.phases.length],['Tasks',tt],['Locations',S.locations.length||S.charter.numLocations||'—'],['Team',(S.squareTeam.filter(m=>m.name).length)+(S.clientTeam.filter(m=>m.name).length)]].map(([l,v])=>
+        `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;text-align:center">
+          <div style="font-size:30px;font-weight:900;color:#0f172a">${v}</div>
+          <div style="font-size:11px;color:#64748b;margin-top:3px">${l}</div>
+        </div>`).join('')}
+    </div>
+
+    ${S.charter.summary?`
+    <div style="margin-bottom:28px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#64748b;border-bottom:2px solid #e2e8f0;padding-bottom:5px;margin-bottom:14px">Project Overview</div>
+      ${S.charter.products?`<p style="font-size:13px;color:#1e293b;margin-bottom:6px"><strong>Products:</strong> ${esc(S.charter.products)}</p>`:''}
+      ${S.charter.contractValue?`<p style="font-size:13px;color:#1e293b;margin-bottom:6px"><strong>Contract Value:</strong> ${esc(S.charter.contractValue)}</p>`:''}
+      ${S.charter.numLocations?`<p style="font-size:13px;color:#1e293b"><strong>Locations:</strong> ${S.charter.numLocations}</p>`:''}
+    </div>`:''}
+
+    <div style="margin-bottom:28px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#64748b;border-bottom:2px solid #e2e8f0;padding-bottom:5px;margin-bottom:14px">Project Team</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:8px">SQUARE TEAM</div>
+          <table class="pp-tbl">
+            <thead><tr><th>Name</th><th>Role</th></tr></thead>
+            <tbody>${S.squareTeam.filter(m=>m.name).map(m=>`<tr><td>${esc(m.name)}</td><td style="color:#64748b">${esc(m.role)}</td></tr>`).join('')||'<tr><td colspan="2" style="color:#94a3b8">—</td></tr>'}</tbody>
+          </table>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:8px">CLIENT TEAM</div>
+          <table class="pp-tbl">
+            <thead><tr><th>Name</th><th>Role</th></tr></thead>
+            <tbody>${S.clientTeam.filter(m=>m.name).map(m=>`<tr><td>${esc(m.name)}</td><td style="color:#64748b">${esc(m.role)}</td></tr>`).join('')||'<tr><td colspan="2" style="color:#94a3b8">—</td></tr>'}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    ${S.scope.inScope.length?`
+    <div style="margin-bottom:28px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#64748b;border-bottom:2px solid #e2e8f0;padding-bottom:5px;margin-bottom:14px">Scope</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div><div style="font-size:11px;font-weight:700;color:#16a34a;margin-bottom:8px">✓ IN SCOPE</div>
+          ${S.scope.inScope.map(i=>`<div style="font-size:13px;color:#1e293b;padding:2px 0">· ${esc(i)}</div>`).join('')}</div>
+        <div><div style="font-size:11px;font-weight:700;color:#dc2626;margin-bottom:8px">✗ OUT OF SCOPE</div>
+          ${S.scope.outScope.map(i=>`<div style="font-size:13px;color:#1e293b;padding:2px 0">· ${esc(i)}</div>`).join('')}</div>
+      </div>
+    </div>`:''}
+
+    <div style="margin-bottom:28px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#64748b;border-bottom:2px solid #e2e8f0;padding-bottom:5px;margin-bottom:14px">Phases &amp; Milestones</div>
+      ${S.phases.map(ph=>`
+        <div style="margin-bottom:16px">
+          <div style="background:${ph.color};color:#fff;padding:8px 12px;border-radius:6px 6px 0 0;font-weight:700;font-size:12px">${esc(ph.name)}</div>
+          <table class="pp-tbl" style="border:1px solid #e2e8f0;border-top:none;border-radius:0 0 6px 6px;overflow:hidden">
+            <thead><tr><th style="width:45%">Task</th><th>Owner</th><th>Week</th><th>Duration</th></tr></thead>
+            <tbody>${ph.tasks.map(t=>`<tr>
+              <td>${esc(t.name)}</td>
+              <td style="color:#64748b">${esc(t.owner||'—')}</td>
+              <td>W${t.week||'—'}</td>
+              <td>${t.dur||1}w</td>
+            </tr>`).join('')}</tbody>
+          </table>
+        </div>`).join('')}
+    </div>
+
+    ${S.integrations.length?`
+    <div style="margin-bottom:28px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#64748b;border-bottom:2px solid #e2e8f0;padding-bottom:5px;margin-bottom:14px">Integrations</div>
+      <table class="pp-tbl" style="border:1px solid #e2e8f0">
+        <thead><tr><th>Integration</th><th>Status</th><th>Notes</th></tr></thead>
+        <tbody>${S.integrations.map(it=>`<tr><td>${esc(it.name)}</td><td>${esc(it.status)}</td><td style="color:#64748b">${esc(it.notes||'—')}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>`:''}
+
+    <div class="pp-foot-bar">
+      <span>Square Enterprise Onboarding · ${esc(S.charter.account)||'Project Plan'}</span>
+      <span>Confidential · ${new Date().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})}</span>
+    </div>
+  `;
+}
+
+function exportPDF(){renderPrintView();setTimeout(()=>window.print(),200);}
+
+/* ═══════════════════════════════════════
+   EXCEL EXPORT
+═══════════════════════════════════════ */
+async function exportExcel(){
+  if(!window.XLSX){await loadSrc('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');}
+  const wb=XLSX.utils.book_new();
+  const c=S.charter;
+
+  // Cover
+  const cov=[['SQUARE ENTERPRISE ONBOARDING — PROJECT PLAN'],[''],
+    ['Customer',c.account||''],['Project Manager',c.pm||''],
+    ['Industry',c.industry||''],['Locations',c.numLocations||''],
+    ['Go-Live Date',c.goLive||''],['Kick-off Date',c.kickoff||''],
+    ['Contract Value',c.contractValue||''],['Products',c.products||''],[''],
+    ['Executive Summary'],[c.summary||'']];
+  const wsCov=XLSX.utils.aoa_to_sheet(cov);
+  XLSX.utils.book_append_sheet(wb,wsCov,'Cover');
+
+  // Stakeholders
+  const stk=[['Name','Role','Email','Team']];
+  S.squareTeam.forEach(m=>stk.push([m.name,m.role,m.email||'','Square']));
+  S.clientTeam.forEach(m=>stk.push([m.name,m.role,m.email||'','Client']));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(stk),'Stakeholders');
+
+  // Scope
+  const scp=[['Category','Item']];
+  S.scope.inScope.forEach(i=>scp.push(['In Scope',i]));
+  S.scope.outScope.forEach(i=>scp.push(['Out of Scope',i]));
+  S.scope.success.forEach(i=>scp.push(['Success Criterion',i]));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(scp),'Scope');
+
+  // Milestones
+  const ms=[['Phase','Task','Owner','Week Start','Duration (wks)','Status']];
+  S.phases.forEach(ph=>ph.tasks.forEach(t=>ms.push([ph.name,t.name,t.owner||'',t.week||'',t.dur||1,'Pending'])));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ms),'Milestones');
+
+  // Integrations
+  const int=[['Integration','Status','Notes']];
+  S.integrations.forEach(it=>int.push([it.name,it.status||'Pending',it.notes||'']));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(int),'Integrations');
+
+  // Locations & HW
+  const loc=[['Location','Address','Type','POS Terminals','KDS Screens','Printers','Card Readers']];
+  S.locations.forEach(l=>loc.push([l.name,l.address||'',l.type||'',l.terminals||0,l.kds||0,l.printers||0,l.readers||0]));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(loc),'Locations & HW');
+
+  // Go/No-Go
+  const gng=[['Checklist Item','Status']];
+  S.gng.forEach(g=>gng.push([g.text,g.done?'✓ Complete':'Pending']));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(gng),'Go-No-Go');
+
+  // Risk Register
+  const risk=[['Risk','Impact','Probability','Mitigation','Owner','Status']];
+  [['Staff turnover before go-live','High','Medium','Knowledge transfer & docs','PM','Open'],
+   ['Integration delays','High','Medium','Early engagement, weekly check-ins','Integrations','Open'],
+   ['Hardware delivery delays','High','Low','Order 4 weeks prior to staging','HW Team','Open'],
+   ['Scope creep','Medium','High','Formal change request process','PM','Open'],
+   ['Data migration errors','High','Low','Full UAT & parallel run','Solutions','Open']
+  ].forEach(r=>risk.push(r));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(risk),'Risk Register');
+
+  // Comms Plan
+  const cp=[['Meeting','Frequency','Attendees','Owner']];
+  [['Steering Committee',c.steering||'Weekly','Senior stakeholders',c.pm||'PM'],
+   ['Working Session',S.cadence.working||'Weekly','Core team',c.pm||'PM'],
+   ['Status Report',S.cadence.reporting||'Weekly','All stakeholders',c.pm||'PM'],
+   ['Go/No-Go Review','Once (pre go-live)','All teams',c.pm||'PM']
+  ].forEach(r=>cp.push(r));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(cp),'Comms Plan');
+
+  // Change Log
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([
+    ['Change ID','Date','Description','Requested By','Impact','Status','Approved By'],
+    ['CR-001','','','','','Pending','']
+  ]),'Change Log');
+
+  const fname='Square_'+(c.account||'Project').replace(/[^a-zA-Z0-9]/g,'_')+'_Plan.xlsx';
+  XLSX.writeFile(wb,fname);
+  toast('✓ Excel downloaded — upload to Google Drive to open as Sheets');
+}
+
+/* ═══════════════════════════════════════
+   SHARE LINK
+═══════════════════════════════════════ */
+function showShare(){
+  try{
+    const enc=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+    const url=location.href.split('#')[0]+'#'+enc;
+    document.getElementById('sm-url').value=url;
+    document.getElementById('share-modal').classList.add('open');
+  } catch(e){toast('Error generating share link');}
+}
+function copyShareUrl(){
+  const inp=document.getElementById('sm-url');
+  inp.select();
+  document.execCommand('copy');
+  toast('✓ Link copied to clipboard!');
+}
+
+/* ═══════════════════════════════════════
+   INIT
+═══════════════════════════════════════ */
+(function init(){
+  // Restore keys
+  const ant=localStorage.getItem('sq_ant');
+  if(ant){const el=document.getElementById('k-ant');if(el)el.value=ant;}
+  const oai=localStorage.getItem('sq_oai');
+  if(oai){const el=document.getElementById('k-oai');if(el)el.value=oai;}
+
+  // Load from hash
+  const hash=location.hash.slice(1);
+  if(hash&&hash.length>20){
+    try{
+      const loaded=JSON.parse(decodeURIComponent(escape(atob(hash))));
+      Object.assign(S,loaded);
+      // Ensure phases have 'open' property
+      if(S.phases) S.phases.forEach((p,i)=>{if(p.open===undefined) p.open=i===0;});
+      if(!S.gng) S.gng=DEFAULT_GNG.map(t=>({text:t,done:false}));
+      setTimeout(()=>{goTo(4);toast('✓ Plan loaded from share link');},100);
+      return;
+    } catch(e){console.warn('Hash parse error',e);}
+  }
+  goTo(1);
+})();
+</script>
+</body>
+</html>
